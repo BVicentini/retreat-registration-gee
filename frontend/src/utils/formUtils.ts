@@ -48,22 +48,24 @@ export function parseAge(value: string): number | null {
 }
 
 /**
- * Returns the retreat fee based on participant age and billing type:
+ * Returns the retreat fee based on participant age, billing type, and installments:
  * - 0-5: 0 (free)
- * - 6-12: 95 on CREDIT_CARD, 90 otherwise
- * - 13+: 190 on CREDIT_CARD, 180 otherwise
+ * - 6-12: 92.50 for 1x or 95 for 2x/3x on CREDIT_CARD, 90 otherwise
+ * - 13+: 185 for 1x or 190 for 2x/3x on CREDIT_CARD, 180 otherwise
  */
 export function getValorPorIdade(
   ageValue: string,
   billingType?: string,
+  installmentCount?: number | null,
 ): number | null {
   const age = parseAge(ageValue);
   if (age === null) return null;
   if (age <= 5) return 0;
 
   const isCreditCard = billingType === "CREDIT_CARD";
-  if (age <= 12) return isCreditCard ? 95 : 90;
-  return isCreditCard ? 190 : 180;
+  const isSingleInstallment = installmentCount === 1;
+  if (age <= 12) return isCreditCard ? (isSingleInstallment ? 92.5 : 95) : 90;
+  return isCreditCard ? (isSingleInstallment ? 185 : 190) : 180;
 }
 
 /**

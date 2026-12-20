@@ -79,7 +79,11 @@ function Form() {
     fetchServerTime();
   }, []);
 
-  const valorAtual = getValorPorIdade(form.age, form.billingType);
+  const valorAtual = getValorPorIdade(
+    form.age,
+    form.billingType,
+    form.installmentCount,
+  );
   const isIsento = isIsentoPorIdade(form.age);
   const dueDate =
     serverDate?.toISOString().split("T")[0] ||
@@ -314,9 +318,10 @@ function Form() {
                 </div>
                 <div>
                   <span style={{ color: "#22669A", fontWeight: "bold" }}>
-                    Valores (Cartão até 3x):{" "}
+                    Valores (Cartão):{" "}
                   </span>
-                  6 a 12 anos: R$ 95,00 | 13+ anos: R$ 190,00
+                  6 a 12 anos: R$ 92,50 em 1x ou R$ 95,00 em 2x/3x | 13+ anos:
+                  R$ 185,00 em 1x ou R$ 190,00 em 2x/3x
                 </div>
                 {valorAtual !== null && (
                   <div>
@@ -327,8 +332,14 @@ function Form() {
                       ? "Gratuito (0 a 5 anos)"
                       : form.billingType === "CREDIT_CARD" &&
                           form.installmentCount
-                        ? `R$ ${valorAtual},00 (${form.installmentCount}x no cartão)`
-                        : `R$ ${valorAtual},00`}
+                        ? `${valorAtual.toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          })} (${form.installmentCount}x no cartão)`
+                        : valorAtual.toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          })}
                   </div>
                 )}
               </>
